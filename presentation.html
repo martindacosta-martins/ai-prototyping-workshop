@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-primary: #0D0D0D;
+    --bg-secondary: #1A1A1A;
+    --text-primary: #FFFFFF;
+    --text-secondary: #B0B0B0;
+    --text-muted: #666666;
+    --accent-pink: #FF00FF;
+    --accent-purple: #7B34CE;
+    --accent-orange: #FF4B00;
+    --header-line: #333333;
+    --tag-bg: #FF00FF;
+    --tag-text: #1A1A1A;
+    --section-cobalt: #3B42C4;
+    --section-currant: #BC1E5D;
+    --section-amethyst: #7B34CE;
+  }
+
+  [data-theme="light"] {
+    --bg-primary: #F5F3EE;
+    --bg-secondary: #EDEAE4;
+    --text-primary: #1A1A1A;
+    --text-secondary: #6B6B6B;
+    --text-muted: #999999;
+    --header-line: #CCCCCC;
+  }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    background: #000;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .presentation {
+    container-type: inline-size;
+    width: min(100vw, 177.78vh);
+    height: min(100vh, 56.25vw);
+    position: relative;
+    background: var(--bg-primary);
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .slide.active { display: flex; opacity: 1; }
+
+  /* Header */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5cqi 3cqi 1cqi;
+    border-bottom: 1px solid var(--header-line);
+    flex-shrink: 0;
+  }
+
+  .header-wordmark {
+    font-weight: 900;
+    font-style: italic;
+    font-size: 1.6cqi;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .header-center, .header-right {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.95cqi;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-primary);
+  }
+
+  .slide-header.hidden { opacity: 0; pointer-events: none; }
+
+  /* Footer */
+  .slide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1cqi 3cqi 1.5cqi;
+    flex-shrink: 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.8cqi;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  /* Content area */
+  .slide-content {
+    flex: 1;
+    padding: 2.5cqi 3cqi;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Title slide */
+  .slide--title .slide-content {
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .slide-title {
+    font-size: 4.5cqi;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin-bottom: 1cqi;
+  }
+
+  .slide-title .pink { color: var(--accent-pink); }
+
+  .slide-subtitle {
+    font-size: 2cqi;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--text-secondary);
+  }
+
+  /* Section divider */
+  .slide--section {
+    background: var(--section-cobalt);
+  }
+  .slide--section .slide-header { border-bottom-color: rgba(255,255,255,0.2); }
+  .slide--section .header-wordmark,
+  .slide--section .header-center,
+  .slide--section .header-right { color: #fff; }
+  .slide--section .slide-footer { color: rgba(255,255,255,0.4); }
+  .slide--section .slide-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-number {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 1.4cqi;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1cqi;
+  }
+
+  .section-title {
+    font-size: 5cqi;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+
+  .section-sub {
+    font-size: 1.6cqi;
+    font-weight: 400;
+    color: rgba(255,255,255,0.7);
+    margin-top: 1cqi;
+    letter-spacing: -0.03em;
+  }
+
+  /* Content typography */
+  .big-text {
+    font-size: 2cqi;
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    max-width: 75cqi;
+  }
+
+  .big-text strong { font-weight: 700; }
+
+  h3.content-heading {
+    font-size: 1.8cqi;
+    font-weight: 700;
+    color: var(--accent-pink);
+    letter-spacing: -0.03em;
+    margin-bottom: 1cqi;
+  }
+
+  /* Bullets */
+  .bullet-list {
+    list-style: none;
+    max-width: 75cqi;
+    margin-top: 1.2cqi;
+  }
+
+  .bullet-list li {
+    position: relative;
+    padding-left: 2cqi;
+    margin-bottom: 1cqi;
+    font-size: 1.6cqi;
+    line-height: 1.5;
+    letter-spacing: -0.03em;
+    color: var(--text-secondary);
+  }
+
+  .bullet-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55cqi;
+    width: 0.7cqi;
+    height: 0.7cqi;
+    border-radius: 50%;
+    background: var(--accent-pink);
+  }
+
+  .bullet-list li strong { color: var(--text-primary); font-weight: 700; }
+
+  /* Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2cqi;
+    margin-top: 2cqi;
+    max-width: 80cqi;
+  }
+
+  .card {
+    background: var(--bg-secondary);
+    border-radius: 1cqi;
+    padding: 2cqi;
+  }
+
+  .card-icon { font-size: 2.2cqi; margin-bottom: 0.8cqi; }
+  .card-title { font-size: 1.6cqi; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5cqi; letter-spacing: -0.03em; }
+  .card-desc { font-size: 1.3cqi; line-height: 1.4; color: var(--text-secondary); letter-spacing: -0.03em; }
+  .card--accent { border: 2px solid var(--accent-pink); }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 1.2cqi; margin-top: 1.5cqi; max-width: 75cqi; }
+  .step { display: flex; align-items: flex-start; gap: 1.2cqi; }
+
+  .step-num {
+    background: var(--accent-pink);
+    color: var(--tag-text);
+    font-family: 'SF Mono', monospace;
+    font-size: 1.1cqi;
+    font-weight: 700;
+    width: 2.4cqi;
+    height: 2.4cqi;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.2cqi;
+  }
+
+  .step-num--muted { background: var(--text-muted); color: #fff; }
+
+  .step-title { font-size: 1.6cqi; font-weight: 700; color: var(--text-primary); letter-spacing: -0.03em; }
+  .step-desc { font-size: 1.3cqi; color: var(--text-secondary); line-height: 1.4; letter-spacing: -0.03em; margin-top: 0.2cqi; }
+
+  /* Code block */
+  .code-block {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    background: var(--bg-secondary);
+    border-radius: 0.8cqi;
+    padding: 1.5cqi 2cqi;
+    margin: 1.2cqi 0;
+    font-size: 1.3cqi;
+    line-height: 1.7;
+    color: var(--text-primary);
+    max-width: 65cqi;
+    white-space: pre;
+  }
+
+  .code-block .cmd { color: var(--accent-pink); }
+  .code-block .comment { color: var(--text-muted); }
+  .code-block .path { color: var(--accent-purple); }
+
+  /* Prompt block */
+  .prompt-block {
+    background: color-mix(in srgb, var(--accent-pink) 8%, var(--bg-primary));
+    border: 1px solid color-mix(in srgb, var(--accent-pink) 25%, transparent);
+    border-radius: 0.8cqi;
+    padding: 1.5cqi 2cqi;
+    margin: 1cqi 0;
+    max-width: 72cqi;
+    font-size: 1.4cqi;
+    line-height: 1.5;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
+  }
+
+  .prompt-label {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.9cqi;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent-pink);
+    margin-bottom: 0.6cqi;
+  }
+
+  .prompt-block code {
+    font-family: 'SF Mono', monospace;
+    font-size: 1.2cqi;
+    background: var(--bg-secondary);
+    padding: 0.15cqi 0.5cqi;
+    border-radius: 0.3cqi;
+    color: var(--accent-purple);
+  }
+
+  .prompt-block em { color: var(--accent-pink); font-style: normal; font-weight: 500; }
+
+  /* Highlight box */
+  .highlight {
+    background: color-mix(in srgb, var(--accent-pink) 8%, var(--bg-primary));
+    border: 1px solid color-mix(in srgb, var(--accent-pink) 20%, transparent);
+    border-radius: 0.8cqi;
+    padding: 1.5cqi 2cqi;
+    margin-top: 1.5cqi;
+    max-width: 72cqi;
+  }
+
+  .highlight p { color: var(--text-primary); font-size: 1.6cqi; line-height: 1.4; letter-spacing: -0.03em; }
+  .highlight p strong { font-weight: 700; }
+
+  /* Tip box */
+  .tip {
+    display: flex;
+    gap: 0.8cqi;
+    align-items: flex-start;
+    background: var(--bg-secondary);
+    border-radius: 0.6cqi;
+    padding: 1.2cqi 1.5cqi;
+    margin-top: 1.2cqi;
+    max-width: 72cqi;
+  }
+
+  .tip-icon { font-size: 1.3cqi; flex-shrink: 0; }
+  .tip p { font-size: 1.3cqi; line-height: 1.4; color: var(--text-secondary); letter-spacing: -0.03em; }
+  .tip p strong { color: var(--text-primary); }
+  .tip code { font-family: 'SF Mono', monospace; font-size: 1.1cqi; background: var(--bg-primary); padding: 0.1cqi 0.4cqi; border-radius: 0.3cqi; color: var(--accent-purple); }
+
+  /* Table */
+  .ref-table { width: 100%; max-width: 75cqi; margin-top: 1.5cqi; border-collapse: collapse; }
+  .ref-table th {
+    text-align: left;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.9cqi;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    padding: 0.8cqi 1.2cqi;
+    border-bottom: 1px solid var(--header-line);
+  }
+  .ref-table td {
+    font-size: 1.3cqi;
+    color: var(--text-secondary);
+    padding: 1cqi 1.2cqi;
+    border-bottom: 1px solid var(--header-line);
+    letter-spacing: -0.03em;
+  }
+  .ref-table td:first-child { color: var(--text-primary); font-weight: 700; }
+
+  /* Folder tree */
+  .tree-visual {
+    background: var(--bg-secondary);
+    border-radius: 0.8cqi;
+    padding: 2cqi 2.5cqi;
+    margin: 1.5cqi 0;
+    max-width: 35cqi;
+  }
+
+  .tree-root { font-size: 1.4cqi; font-weight: 700; color: var(--accent-purple); margin-bottom: 0.8cqi; }
+  .tree-branch { padding-left: 1.5cqi; border-left: 2px solid var(--header-line); display: flex; flex-direction: column; gap: 0.3cqi; }
+  .tree-folder { font-size: 1.2cqi; font-weight: 700; color: var(--accent-purple); margin-top: 0.8cqi; }
+  .tree-file { font-size: 1.2cqi; color: var(--text-primary); padding-left: 1.5cqi; }
+  .tree-dim { font-size: 1.2cqi; color: var(--text-muted); font-style: italic; padding-left: 1.5cqi; }
+  .tree-config { font-size: 1.2cqi; color: var(--text-primary); font-weight: 500; margin-top: 0.8cqi; }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent-pink);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 200;
+    background: var(--bg-secondary);
+    border: 1px solid var(--header-line);
+    color: var(--text-secondary);
+    font-family: 'SF Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover { color: var(--text-primary); }
+
+  /* Print */
+  @media print {
+    body { background: var(--bg-primary); }
+    .presentation { width: 100vw; height: auto; max-height: none; max-width: none; overflow: visible; position: relative; }
+    .slide { opacity: 1 !important; position: relative !important; width: 100vw !important; height: 56.25vw !important; page-break-after: always; page-break-inside: avoid; }
+    .slide:last-of-type { page-break-after: avoid; }
+    .theme-toggle, .progress-bar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">T: theme</button>
+<div class="progress-bar" id="progress"></div>
+
+<div class="presentation" id="deck">
+
+  <!-- 0: Title -->
+  <div class="slide slide--title active" data-slide="0">
+    <div class="slide-header hidden">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">AI prototyping<br><span class="pink">workshop</span></div>
+      <div class="slide-subtitle">From product vision to interactive prototype — using AI as your design partner.</div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- 1: The goal -->
+  <div class="slide" data-slide="1">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">By the end of today</div>
+      <div class="slide-subtitle">You'll be able to use AI to prototype two things you do every day:</div>
+      <div class="grid-2">
+        <div class="card card--accent">
+          <div class="card-icon">🔭</div>
+          <div class="card-title">Vision prototypes</div>
+          <div class="card-desc">Build an end-to-end product concept from scratch — grounded in real research and principles.</div>
+        </div>
+        <div class="card card--accent">
+          <div class="card-icon">🔁</div>
+          <div class="card-title">Iteration prototypes</div>
+          <div class="card-desc">Take an existing design, identify what to improve, and explore new directions fast.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>1</span>
+    </div>
+  </div>
+
+  <!-- 2: Agenda -->
+  <div class="slide" data-slide="2">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">How we'll get there</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Prototyping a product vision from scratch</div>
+            <div class="step-desc">Set up your AI project brain, feed it with real data, and build a full prototype together — 60 min</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num--muted">🎤</div>
+          <div>
+            <div class="step-title">Share-out</div>
+            <div class="step-desc">3 designers share what they built and how it felt — 20 min</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num--muted">☕</div>
+          <div>
+            <div class="step-title">Break</div>
+            <div class="step-desc">15 min</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Iterating on an existing product</div>
+            <div class="step-desc">Take a real design, paste it in, explore directions, and push it forward — 60 min</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num--muted">🎤</div>
+          <div>
+            <div class="step-title">Share-out</div>
+            <div class="step-desc">3 designers share their iterations — 20 min</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>2</span>
+    </div>
+  </div>
+
+  <!-- 3: Session 1 -->
+  <div class="slide slide--section" data-slide="3" style="background:var(--section-amethyst);">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="section-number">Session 1</div>
+      <div class="section-title">Vision from scratch</div>
+      <div class="section-sub">Build an end-to-end product prototype grounded in real research</div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>3</span>
+    </div>
+  </div>
+
+  <!-- 4: The problem -->
+  <div class="slide" data-slide="4">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">The problem</div>
+      <div class="big-text" style="margin-top:1cqi;">Every time you start a new conversation with AI, you start from zero. It doesn't know your product, your research, your users, or your decisions.</div>
+      <div class="big-text" style="margin-top:1.5cqi;">You end up re-explaining the same context over and over. The AI gives generic advice because it has no depth.</div>
+      <div class="highlight">
+        <p><strong>What if the AI already knew everything you know about your product?</strong></p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>4</span>
+    </div>
+  </div>
+
+  <!-- 5: The idea -->
+  <div class="slide" data-slide="5">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">The design project brain</div>
+      <div class="big-text" style="margin-top:1cqi;">A folder on your Mac that contains everything you know about your product — written as simple text files.</div>
+      <div class="big-text" style="margin-top:1cqi;">You connect it to <strong>two AI tools</strong>, each with a different job:</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <div class="card-title">Claude.ai — for thinking</div>
+          <div class="card-desc">Analyze research, challenge assumptions, explore ideas, draft specs. Every conversation is grounded in your product knowledge.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔧</div>
+          <div class="card-title">Cursor — for making</div>
+          <div class="card-desc">Describe what you want in plain language. The AI builds interactive prototypes that follow your design principles.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>5</span>
+    </div>
+  </div>
+
+  <!-- 6: Architecture -->
+  <div class="slide" data-slide="6">
+    <div class="slide-header">
+      <span class="header-wordmark">Manychat</span>
+      <span class="header-center">AI Prototyping Workshop</span>
+      <span class="header-right">24th March 2026</span>
+    </div>
+    <div class="slide-content">
+      <div class="slide-title">How it works</div>
+      <div class="slide-subtitle">One folder. Two tools. One for the brain, one for the hands.</div>
+      <div style="display:flex;flex-direction:column;align-items:center;margin-top:2cqi;gap:1cqi;">
+        <div style="background:color-mix(in srgb, var(--accent-purple) 12%, var(--bg-primary));border:2px solid var(--accent-purple);border-radius:1cqi;padding:1.5cqi 3cqi;text-align:center;">
+          <div style="font-size:2cqi;margin-bottom:0.3cqi;">📁</div>
+          <div style="font-size:1.6cqi;font-weight:700;color:var(--text-primary);letter-spacing:-0.03em;">Your project folder (Mac)</div>
+          <div style="font-family:'SF Mono',monospace;font-size:1cqi;color:var(--text-muted);margin-top:0.3cqi;text-transform:uppercase;letter-spacing:0.1em;">brief/ · research/ · design/ · prototypes/ · .cursorrules</div>
+        </div>
+        <div style="font-size:1.8cqi;color:var(--text-muted);">↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓</div>
+        <div style="display:flex;gap:2cqi;">
+          <div style="background:var(--bg-secondary);border-radius:1cqi;padding:1.5cqi 2.5cqi;text-align:center;min-width:20cqi;">
+            <div style="font-size:1.4cqi;font-weight:700;color:var(--text-primary);letter-spacing:-0.03em;">Claude.ai project</div>
+            <div style="font-size:1.1cqi;color:var(--text-secondary);margin-top:0.3cqi;">Upload .md files → think with your data</div>
+          </div>
+          <div style="background:var(--bg-secondary);border-radius:1cqi;padding:1.5cqi 2.5cqi;text-align:center;min-width:20cqi;">
+            <div style="font-size:1.4cqi;font-weight:700;color:var(--text-primary);letter-spacing:-0.03em;">Cursor editor</div>
+            <div style="font-size:1.1cqi;color:var(--text-secondary);margin-top:0.3cqi;">Open folder → build with your rules</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span>6</span>
+    </div>
+  </div>
+
+  <!-- 7: Part 1 -->
+  <div class="slide slide--section" data-slide="7" style="background:var(--section-cobalt);">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="section-number">Part 1</div>
+      <div class="section-title">Build the folder</div>
+      <div class="section-sub">Use Claude Code to scaffold everything in one shot</div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>7</span></div>
+  </div>
+
+  <!-- 8: Terminal -->
+  <div class="slide" data-slide="8">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Open terminal and navigate</div>
+      <div class="slide-subtitle">⌘ + Space → type "Terminal" → Enter</div>
+      <div class="code-block"><span class="cmd">cd</span> <span class="path">~/Workshop</span>
+
+<span class="comment"># If it doesn't exist yet:</span>
+<span class="cmd">mkdir</span> <span class="path">~/Workshop</span>
+<span class="cmd">cd</span> <span class="path">~/Workshop</span></div>
+      <div class="big-text" style="margin-top:1cqi;">Then launch Claude Code:</div>
+      <div class="code-block"><span class="cmd">claude</span></div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>8</span></div>
+  </div>
+
+  <!-- 9: Prompt -->
+  <div class="slide" data-slide="9">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Paste this prompt</div>
+      <div class="prompt-block">
+        <div class="prompt-label">Claude Code Prompt</div>
+        Create a project folder called <strong>InboxWorkshop</strong> with this structure:<br><br>
+        • <code>brief/</code> containing <code>product-brief.md</code><br>
+        • <code>research/</code> containing <code>user-interviews.md</code>, <code>quantitative-data.md</code><br>
+        • <code>design/</code> containing <code>design-principles.md</code><br>
+        • <code>prototypes/</code> (empty, for future code)<br>
+        • <code>.cursorrules</code> at the root<br><br>
+        Each .md file should have a clear heading, section headers, and HTML comments as guiding prompts. Keep them minimal.<br><br>
+        The .cursorrules file should configure the AI for prototyping with React and Tailwind CSS, mobile-first.
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>9</span></div>
+  </div>
+
+  <!-- 10: Folder structure -->
+  <div class="slide" data-slide="10">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">What you should see</div>
+      <div class="tree-visual">
+        <div class="tree-root">📁 InboxWorkshop</div>
+        <div class="tree-branch">
+          <div class="tree-folder">📁 brief</div>
+          <div class="tree-file">📄 product-brief.md</div>
+          <div class="tree-folder">📁 research</div>
+          <div class="tree-file">📄 user-interviews.md</div>
+          <div class="tree-file">📄 quantitative-data.md</div>
+          <div class="tree-folder">📁 design</div>
+          <div class="tree-file">📄 design-principles.md</div>
+          <div class="tree-folder">📁 prototypes</div>
+          <div class="tree-dim">empty</div>
+          <div class="tree-config">⚙️ .cursorrules</div>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tip-icon">⚠️</span>
+        <p><strong>Don't close Terminal yet</strong> — you'll need Claude Code for the next step.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>10</span></div>
+  </div>
+
+  <!-- 11: Part 2 -->
+  <div class="slide slide--section" data-slide="11" style="background:var(--section-currant);">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="section-number">Part 2</div>
+      <div class="section-title">Fill your files</div>
+      <div class="section-sub">Process PDFs into structured .md files using Claude Code</div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>11</span></div>
+  </div>
+
+  <!-- 12: Concept -->
+  <div class="slide" data-slide="12">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">PDFs in → .md files out</div>
+      <div class="big-text" style="margin-top:1cqi;">You'll receive PDFs with InboxBrain research and product context. Your job is to use Claude Code to extract the relevant content and write it directly into your .md files.</div>
+      <div class="highlight" style="margin-top:1.5cqi;">
+        <p>The PDFs are <strong>disposable input</strong>. Once their content is captured in your .md files, you don't need them anymore. The .md files are the only knowledge source from this point on.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>12</span></div>
+  </div>
+
+  <!-- 13: Disclaimer -->
+  <div class="slide" data-slide="13">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">⚠️ In real projects</div>
+      <div class="big-text" style="margin-top:1cqi;">Today we're doing this solo for the exercise. But in a real project, <strong>this folder should be shared</strong> and <strong>every discipline owns their files:</strong></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon">🔬</div>
+          <div class="card-title">Research</div>
+          <div class="card-desc">Validates interview synthesis and survey data</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">📐</div>
+          <div class="card-title">Design</div>
+          <div class="card-desc">Owns design principles and tokens</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">📋</div>
+          <div class="card-title">Product management</div>
+          <div class="card-desc">Owns the brief and product decisions</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <div class="card-title">Analytics / Engineering</div>
+          <div class="card-desc">Validates quantitative data and metrics</div>
+        </div>
+      </div>
+      <div class="highlight">
+        <p>If only one person fills all the files, <strong>misinterpretations and inaccurate insights will creep in</strong> — and everyone works with wrong information.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>13</span></div>
+  </div>
+
+  <!-- 14: Prompt pattern -->
+  <div class="slide" data-slide="14">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">The prompt pattern</div>
+      <div class="slide-subtitle">Drag-and-drop the PDF into Terminal to paste its path, then type:</div>
+      <div class="prompt-block">
+        <div class="prompt-label">Prompt</div>
+        Read this PDF: <em>[drag file here]</em><br><br>
+        Now read the empty template at <code>research/user-interviews.md</code>. Extract relevant content from the PDF and fill in the template sections. Only include information that's actually in the document — don't make things up. If a section can't be filled, leave the placeholder comment. Write the result directly into the file.
+      </div>
+      <div class="tip">
+        <span class="tip-icon">💡</span>
+        <p><strong>One file at a time.</strong> Don't ask Claude Code to fill all files at once — review each one before moving on.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>14</span></div>
+  </div>
+
+  <!-- 15: Review -->
+  <div class="slide" data-slide="15">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Review and refine</div>
+      <div class="slide-subtitle">After each file, open it and check. Then push back if needed:</div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">If content is missing</div>
+        "The quotes section is thin — go back to the PDF and find more direct quotes from users. Add them."
+      </div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">If something is wrong</div>
+        "Remove the third finding, that's not accurate."
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-label">Before moving on</div>
+        "Is there anything important in this PDF that didn't fit into any section of this template?"
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>15</span></div>
+  </div>
+
+  <!-- 16: Order -->
+  <div class="slide" data-slide="16">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Fill files in this order</div>
+      <div class="slide-subtitle">Each one builds context for the next:</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">brief/product-brief.md</div><div class="step-desc">The foundation — what this product is and who it's for</div></div></div>
+        <div class="step"><div class="step-num">2</div><div><div class="step-title">research/user-interviews.md</div><div class="step-desc">Qualitative insights — what users said and felt</div></div></div>
+        <div class="step"><div class="step-num">3</div><div><div class="step-title">research/quantitative-data.md</div><div class="step-desc">Numbers and metrics — what the data shows</div></div></div>
+        <div class="step"><div class="step-num">4</div><div><div class="step-title">design/design-principles.md</div><div class="step-desc">The rules your product's design should follow</div></div></div>
+      </div>
+      <div class="tip" style="margin-top:1.5cqi;">
+        <span class="tip-icon">✅</span>
+        <p>When done, type <code>/exit</code> and close Terminal. <strong>No more terminal from here.</strong></p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>16</span></div>
+  </div>
+
+  <!-- 17: Part 3 -->
+  <div class="slide slide--section" data-slide="17" style="background:var(--section-cobalt);">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="section-number">Part 3</div>
+      <div class="section-title">Set up Claude project</div>
+      <div class="section-sub">Turn your folder into a thinking partner</div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>17</span></div>
+  </div>
+
+  <!-- 18: Create project -->
+  <div class="slide" data-slide="18">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Create and upload</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">Go to claude.ai → Projects → Create Project</div><div class="step-desc">Name it <strong>InboxBrain Workshop</strong></div></div></div>
+        <div class="step"><div class="step-num">2</div><div><div class="step-title">Upload your .md files to the Knowledge Base</div><div class="step-desc">Click the "+" on the right panel. Upload: product-brief.md, user-interviews.md, quantitative-data.md, design-principles.md</div></div></div>
+        <div class="step"><div class="step-num">3</div><div><div class="step-title">Write Project Instructions</div><div class="step-desc">Click "Set Custom Instructions." Describe your role, the product, how you want Claude to engage. 5-15 lines.</div></div></div>
+      </div>
+      <div class="tip" style="margin-top:1.5cqi;">
+        <span class="tip-icon">🚫</span>
+        <p>Don't upload <code>.cursorrules</code> or anything from <code>prototypes/</code>. Only knowledge files.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>18</span></div>
+  </div>
+
+  <!-- 19: Instructions -->
+  <div class="slide" data-slide="19">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Project instructions</div>
+      <div class="slide-subtitle">Think of it like onboarding a new collaborator. What would they need on day one?</div>
+      <ul class="bullet-list">
+        <li><strong>Your role</strong> and what you're working on</li>
+        <li><strong>Product stage</strong> — early exploration, mid-design, about to ship</li>
+        <li><strong>How to engage</strong> — challenge assumptions, be direct, ask before answering</li>
+        <li><strong>What to avoid</strong> — don't be generic, don't invent things the research doesn't support</li>
+      </ul>
+      <div class="tip" style="margin-top:1.5cqi;">
+        <span class="tip-icon">💡</span>
+        <p>Keep it short. You'll refine it over time as you notice what works and what doesn't.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>19</span></div>
+  </div>
+
+  <!-- 20: Test -->
+  <div class="slide" data-slide="20">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Test your brain</div>
+      <div class="slide-subtitle">Click New Chat inside the project and try one of these:</div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">Analyze</div>
+        "Based on the user interviews, what are the top 3 pain points creators have with managing their DMs?"
+      </div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">Challenge</div>
+        "I'm considering [decision]. Play devil's advocate — what could go wrong?"
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-label">Synthesize</div>
+        "Synthesize the quantitative data and the interview findings. Where do they agree? Where do they contradict?"
+      </div>
+      <div class="highlight" style="margin-top:1cqi;">
+        <p>If Claude responds with <strong>specific findings from your files</strong> (not generic advice), your brain is working. ✅</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>20</span></div>
+  </div>
+
+  <!-- 21: Part 4 -->
+  <div class="slide slide--section" data-slide="21" style="background:var(--section-amethyst);">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="section-number">Part 4</div>
+      <div class="section-title">Prototype in Cursor</div>
+      <div class="section-sub">Turn your folder into a prototyping tool</div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>21</span></div>
+  </div>
+
+  <!-- 22: Open Cursor -->
+  <div class="slide" data-slide="22">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Open your folder in Cursor</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">File → Open Folder</div><div class="step-desc">Navigate to <code>~/Workshop/InboxWorkshop/</code></div></div></div>
+        <div class="step"><div class="step-num">2</div><div><div class="step-title">.cursorrules loads automatically</div><div class="step-desc">Cursor reads this file on every prompt — it knows your tech stack and rules</div></div></div>
+        <div class="step"><div class="step-num">3</div><div><div class="step-title">Press ⌘ + I to open Composer</div><div class="step-desc">This is where you talk to the AI and describe what to build</div></div></div>
+      </div>
+      <div class="tip" style="margin-top:1.5cqi;">
+        <span class="tip-icon">📎</span>
+        <p>Use <strong>@file</strong> in Composer to reference specific files. Type <code>@</code> then pick <code>design-principles.md</code> to give the AI extra context.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>22</span></div>
+  </div>
+
+  <!-- 23: Cursor prompts -->
+  <div class="slide" data-slide="23">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Example prompts</div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">Build</div>
+        "Create a mobile screen showing a list of conversations with unread indicators. Follow the design principles."
+      </div>
+      <div class="prompt-block" style="margin-bottom:0.8cqi;">
+        <div class="prompt-label">Iterate</div>
+        "This doesn't feel right. The hierarchy is off. Suggest 2 alternative layouts."
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-label">Quick test</div>
+        "Generate this as a single HTML file I can open directly in a browser."
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>23</span></div>
+  </div>
+
+  <!-- 24: Part 5 -->
+  <div class="slide slide--section" data-slide="24" style="background:var(--section-currant);">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="section-number">Part 5</div>
+      <div class="section-title">Keep it alive</div>
+      <div class="section-sub">Your brain gets smarter over time</div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>24</span></div>
+  </div>
+
+  <!-- 25: Maintenance -->
+  <div class="slide" data-slide="25">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">When to update</div>
+      <ul class="bullet-list">
+        <li><strong>After research sessions</strong> — update interview or data files with new findings</li>
+        <li><strong>After design reviews</strong> — evolve your design principles if they changed</li>
+        <li><strong>After key decisions</strong> — write down what was decided and why</li>
+        <li><strong>When prototypes teach you something</strong> — building often reveals new insights, capture them</li>
+      </ul>
+      <div class="highlight" style="margin-top:1.5cqi;">
+        <p>⚠️ <strong>Claude Projects don't auto-sync.</strong> When you update a local .md file, re-upload it to the Claude Project. Delete the old version first, then upload the new one.</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>25</span></div>
+  </div>
+
+  <!-- 26: Reference -->
+  <div class="slide" data-slide="26">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">Quick reference</div>
+      <table class="ref-table">
+        <thead><tr><th>I want to...</th><th>Tool</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Analyze my research</td><td>Claude.ai</td><td>New chat in your Project</td></tr>
+          <tr><td>Challenge a decision</td><td>Claude.ai</td><td>Ask it to play devil's advocate</td></tr>
+          <tr><td>Draft a feature spec</td><td>Claude.ai</td><td>New chat → reference the brief</td></tr>
+          <tr><td>Build a prototype</td><td>Cursor</td><td>⌘ + I → describe what you want</td></tr>
+          <tr><td>Iterate on a prototype</td><td>Cursor</td><td>⌘ + I → describe what to change</td></tr>
+          <tr><td>Update the brain</td><td>Text editor</td><td>Edit .md → re-upload to Claude</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>26</span></div>
+  </div>
+
+  <!-- 27: Recap -->
+  <div class="slide" data-slide="27">
+    <div class="slide-header"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">What you built today</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon">📁</div>
+          <div class="card-title">A structured folder</div>
+          <div class="card-desc">Source of truth for all product knowledge</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">📝</div>
+          <div class="card-title">Filled .md files</div>
+          <div class="card-desc">Your research, brief, and design principles</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <div class="card-title">A Claude project</div>
+          <div class="card-desc">AI thinking partner that knows your product</div>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔧</div>
+          <div class="card-title">A Cursor workspace</div>
+          <div class="card-desc">AI prototyping tool that follows your rules</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>Privileged & Confidential</span><span>27</span></div>
+  </div>
+
+  <!-- 28: Closing -->
+  <div class="slide slide--title" data-slide="28">
+    <div class="slide-header hidden"><span class="header-wordmark">Manychat</span><span class="header-center">AI Prototyping Workshop</span><span class="header-right">24th March 2026</span></div>
+    <div class="slide-content">
+      <div class="slide-title">The skill you learned</div>
+      <div class="slide-subtitle" style="max-width:65cqi;">Take raw material → structure it into .md files using Claude → feed it into AI tools that work <span style="color:var(--accent-pink);font-weight:500;">for your specific product</span>.</div>
+      <div class="slide-subtitle" style="margin-top:1.5cqi;">You can replicate this for any project you work on.</div>
+    </div>
+    <div class="slide-footer">
+      <span>Privileged & Confidential</span>
+      <span></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const progress = document.getElementById('progress');
+  const themeToggle = document.getElementById('themeToggle');
+
+  function show(idx) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[idx].classList.add('active');
+    progress.style.width = ((idx + 1) / total * 100) + '%';
+  }
+
+  function nav(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    show(current);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nav(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); nav(-1); }
+    if (e.key === 'Home') { e.preventDefault(); current = 0; show(0); }
+    if (e.key === 'End') { e.preventDefault(); current = total - 1; show(current); }
+    if (e.key === 't' || e.key === 'T') {
+      const d = document.documentElement;
+      d.setAttribute('data-theme', d.getAttribute('data-theme') === 'light' ? '' : 'light');
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  document.querySelector('.presentation').addEventListener('click', e => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    (e.clientX - rect.left) > rect.width / 2 ? nav(1) : nav(-1);
+  });
+
+  themeToggle.addEventListener('click', () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'light' ? '' : 'light');
+  });
+
+  show(0);
+</script>
+
+</body>
+</html>
